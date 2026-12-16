@@ -111,7 +111,7 @@ The responses and results APIs below return what happened when a poll ran in a r
 
 <Note type="warning">
 
-Responses and results can be retrieved only while the session is live and for **24 hours** after the session's last poll activity. After that, these APIs return an empty list. Fetch and store them within that window if you need them later.
+Responses and results can be retrieved only while the session is live and for **24 hours** after the session's last poll activity. Responses and results of older sessions can't be retrieved: these APIs return an empty list for them. Fetch and store them within that window if you need them later.
 
 </Note>
 
@@ -295,6 +295,8 @@ curl --location --request GET 'https://api.100ms.live/v2/polls/655bffeecd34739a7
 </ResponseBox>
 
 `last` is present only when there are more results. Pass it as `start` to get the next page.
+
+Like responses, results are available only during the session and for 24 hours after it; for older sessions this API returns an empty list.
 
 Results are per participant, and an anonymous poll doesn't record who answered, so this API returns `400 Bad Request` for anonymous polls. Use the [Get poll responses](#get-poll-responses) API for them.
 
