@@ -12,9 +12,8 @@ This endpoint is used to get polls data for a given `poll_id`. The poll informat
 
 <Request id="req-0">
 ```bash
-curl --location --request POST 'https://api.100ms.live/v2/polls/655bffeecd34739a72637305' \
---header 'Authorization: Bearer <management_token>' \
---header 'Content-Type: application/json' \
+curl --location --request GET 'https://api.100ms.live/v2/polls/655bffeecd34739a72637305' \
+--header 'Authorization: Bearer <management_token>'
 ```
 </Request>
 
@@ -23,14 +22,14 @@ curl --location --request POST 'https://api.100ms.live/v2/polls/655bffeecd34739a
 ```json
 {
     "id": "655bffeecd34739a72637305",
-    "title": "first poll",
+    "title": "first quiz",
     "duration": 235,
-    "anonymous": true,
+    "anonymous": false,
     "mode": "userid",
-    "type": "poll",
+    "type": "quiz",
     "start": "auto",
     "questions": [
-    {
+        {
             "index": 1,
             "text": "q1",
             "format": "text",
@@ -44,28 +43,20 @@ curl --location --request POST 'https://api.100ms.live/v2/polls/655bffeecd34739a
             "duration": 0,
             "once": false,
             "weight": 2,
-            "answer_min_len": 1,
-            "answer_max_len": 1024,
             "type": "single-choice",
             "answer": {
                 "hidden": false,
-                "options": [
-                    1,
-                    2
-                ],
-                "text": "optoin1",
-                "case": false,
-                "trim": true
+                "option": 1
             },
             "options": [
                 {
                     "index": 1,
-                    "text": "optoin1",
+                    "text": "option 1",
                     "weight": 1
                 },
                 {
                     "index": 2,
-                    "text": "optoin1",
+                    "text": "option 2",
                     "weight": 1
                 }
             ]
@@ -84,28 +75,20 @@ curl --location --request POST 'https://api.100ms.live/v2/polls/655bffeecd34739a
             "duration": 0,
             "once": false,
             "weight": 1,
-            "answer_min_len": 1,
-            "answer_max_len": 1024,
             "type": "single-choice",
             "answer": {
                 "hidden": false,
-                "options": [
-                    1,
-                    2
-                ],
-                "text": "optoin1",
-                "case": false,
-                "trim": true
+                "option": 2
             },
             "options": [
                 {
                     "index": 1,
-                    "text": "optoin1",
+                    "text": "option 1",
                     "weight": 1
                 },
                 {
                     "index": 2,
-                    "text": "optoin1",
+                    "text": "option 2",
                     "weight": 1
                 }
             ]
@@ -116,70 +99,33 @@ curl --location --request POST 'https://api.100ms.live/v2/polls/655bffeecd34739a
 
 </ResponseBox>
 
-## Get polls sessions
-
-This endpoint is used to get sessions in which given poll was run. The session_id is a useful information to get other information about the room using [sessions API](server-side/v2/api-reference/Sessions/retrieve-a-session)
-
-<GetRequest title="https://api.100ms.live/v2/polls/<poll_id>/sessions" />
-
-<Request id="req-0">
-```bash
-curl --location --request POST 'https://api.100ms.live/v2/polls/655bffeecd34739a72637305/sessions/655bffeecd34739a72637304?limit=10&start=655bffeecd34739a72637304' \
---header 'Authorization: Bearer <management_token>' \
---header 'Content-Type: application/json' \
-```
-</Request>
-
-<ResponseBox id="res-0" status="200 OK">
-
-```json
-{
-    "last": "655bffeecd34739a726373056",
-    "limit": 10,
-    "responses": [
-        {
-            "id": "655bffeecd34739a72637306",
-            "poll_id": "655bffeecd34739a72637305",
-            "session_id": "655bffeecd34739a72637304",
-            "started_at": "2023-11-21T04:55:10.916472015Z",
-            "stopped_at": "2023-11-21T04:55:20.916472015Z",
-            "total_responses": 1000,
-            "unique_participants": 20,
-        }
-    ]
-}
-```
-
-</ResponseBox>
-
-
-
 ### Path parameters
 
 | Name               | Description                                                                                   |
 | :----------------- | :------- |
 | poll_id <br/>         | poll id       |
-| session_id <br/> | session id |
 
-### Query parameters
+## Responses and results of a poll session
 
-| Name               | Description                                                                                   |
-| :-----------------  | :------- |
-| start <br/>         | last result id      |
-| limit <br/>        | number of responses   |
+The responses and results APIs below return what happened when a poll ran in a room session. They need both the `poll_id` and the `session_id` of that session. To find the `session_id`, list the room's sessions with the [List sessions API](/server-side/v2/api-reference/Sessions/list-sessions) (`GET /v2/sessions?room_id=<room_id>`).
 
-## Get polls responses
+<Note type="warning">
+
+Responses and results can be retrieved only while the session is live and for **24 hours** after the session's last poll activity. Responses and results of older sessions can't be retrieved: these APIs return an empty list for them. Fetch and store them within that window if you need them later.
+
+</Note>
+
+## Get poll responses
 
 
-This endpoint is used to get responses submitted by users for a given poll_id.
+This endpoint is used to get the responses submitted by participants to a poll in a given session, newest first.
 
-<GetRequest title="https://api.100ms.live/v2/polls/<poll_id>/responses" />
+<GetRequest title="https://api.100ms.live/v2/polls/<poll_id>/sessions/<session_id>/responses" />
 
 <Request id="req-0">
 ```bash
-curl --location --request POST 'https://api.100ms.live/v2/polls/655bffeecd34739a72637305/responses?limit=10&all=false&question=3' \
---header 'Authorization: Bearer <management_token>' \
---header 'Content-Type: application/json' \
+curl --location --request GET 'https://api.100ms.live/v2/polls/655bffeecd34739a72637305/sessions/655bffeecd34739a72637304/responses?limit=10&question=1' \
+--header 'Authorization: Bearer <management_token>'
 ```
 </Request>
 
@@ -187,23 +133,34 @@ curl --location --request POST 'https://api.100ms.live/v2/polls/655bffeecd34739a
 
 ```json
 {
-    "last": "655bffeecd34739a726373056",
+    "last": "655c0012cd34739a72637311",
     "limit": 10,
     "responses": [
         {
-            "id": "655bffeecd34739a726373056",
+            "id": "655c0014cd34739a72637312",
             "poll_id": "655bffeecd34739a72637305",
             "session_id": "655bffeecd34739a72637304",
-            "duration": 500,
-            "question": 3,
+            "question": 1,
+            "type": "single-choice",
             "skipped": false,
-            "text": "text",
-            "update": true,
-            "original_response": "655bffeecd34739a726373053",
-            "retries": 0,
-            "sent_at": "2023-11-21T04:55:10.916472015Z",
+            "option": 1,
+            "update": false,
+            "duration": 4200,
             "peer_id": "62610e46-89a0-11ee-b9d1-0242ac120002",
             "user_id": "user1"
+        },
+        {
+            "id": "655c0012cd34739a72637311",
+            "poll_id": "655bffeecd34739a72637305",
+            "session_id": "655bffeecd34739a72637304",
+            "question": 1,
+            "type": "single-choice",
+            "skipped": false,
+            "option": 2,
+            "update": true,
+            "duration": 6100,
+            "peer_id": "7a1c2b3e-89a0-11ee-b9d1-0242ac120002",
+            "user_id": "user2"
         }
     ]
 }
@@ -211,35 +168,55 @@ curl --location --request POST 'https://api.100ms.live/v2/polls/655bffeecd34739a
 
 </ResponseBox>
 
-
+`last` is present only when there are more responses. Pass it as `start` to get the next page.
 
 ### Path parameters
 
 | Name               | Description                                                                                   |
 | :----------------- | :------- |
 | poll_id <br/>         | poll id       |
+| session_id <br/>      | id of the session the poll ran in |
 
 ### Query parameters
 
 | Name               | Description                                                                                   |
 | :----------------- | :------- |
-| start <br/>         | last response id      |
-| limit <br/>        | number of responses   |
-| all <br/>        | when all is true, original responses for updates are also returned, default is false    |
-| question <br/>        | when question index is provided only response for given question in returned   |
+| start <br/>         | `last` from the previous page, to get the next page      |
+| limit <br/>        | number of responses per page, default: 10, max: 100   |
+| all <br/>        | when false, only each participant's latest answer to each question is returned. When true, answers that were later changed are also returned. Default: false    |
+| question <br/>        | when a question index is provided, only responses to that question are returned   |
 
-## Get polls response
+### Response object
+
+| Name               | Type      | Description                                                                                   |
+| :----------------- | :-------- | :------- |
+| id <br/>           | `string`  | response id |
+| poll_id <br/>      | `string`  | poll id |
+| session_id <br/>   | `string`  | session id |
+| question <br/>     | `int`     | index of the question answered |
+| type <br/>         | `string`  | question type: `single-choice`, `multiple-choice`, `short-answer` or `long-answer` |
+| skipped <br/>      | `bool`    | true if the participant skipped the question |
+| option <br/>       | `int`     | chosen option, for `single-choice` questions |
+| options <br/>      | `array`   | chosen options, for `multiple-choice` questions |
+| text <br/>         | `string`  | answer text, for `short-answer` and `long-answer` questions |
+| update <br/>       | `bool`    | true if this answer replaced the participant's earlier answer to the question |
+| duration <br/>     | `int`     | time the participant took to answer, as reported by the client |
+| peer_id <br/>      | `string`  | peer id of the participant. Not returned for anonymous polls |
+| user_id <br/>      | `string`  | user id of the participant. Not returned for anonymous polls |
+
+For an anonymous poll, responses can't be grouped by participant, so all of them are returned whatever the value of `all`.
+
+## Get poll response
 
 
-This endpoint is used to get a specific response submitted by a user using a `response_id`. This `response_id` is the id received in Get Polls responses API
+This endpoint is used to get a specific response by its `response_id`, the `id` returned by the Get poll responses API.
 
-<GetRequest title="https://api.100ms.live/v2/polls/<poll_id>/responses/<repsonse_id>" />
+<GetRequest title="https://api.100ms.live/v2/polls/<poll_id>/sessions/<session_id>/responses/<response_id>" />
 
 <Request id="req-0">
 ```bash
-curl --location --request POST 'https://api.100ms.live/v2/polls/655bffeecd34739a72637305/responses/655bffeecd34739a72637306' \
---header 'Authorization: Bearer <management_token>' \
---header 'Content-Type: application/json' \
+curl --location --request GET 'https://api.100ms.live/v2/polls/655bffeecd34739a72637305/sessions/655bffeecd34739a72637304/responses/655c0014cd34739a72637312' \
+--header 'Authorization: Bearer <management_token>'
 ```
 </Request>
 
@@ -247,17 +224,15 @@ curl --location --request POST 'https://api.100ms.live/v2/polls/655bffeecd34739a
 
 ```json
 {
-    "id": "655bffeecd34739a726373056",
+    "id": "655c0014cd34739a72637312",
     "poll_id": "655bffeecd34739a72637305",
     "session_id": "655bffeecd34739a72637304",
-    "duration": 500,
-    "question": 3,
+    "question": 1,
+    "type": "single-choice",
     "skipped": false,
-    "text": "text",
-    "update": true,
-    "original_response": "655bffeecd34739a726373053",
-    "retries": 0,
-    "sent_at": "2023-11-21T04:55:10.916472015Z",
+    "option": 1,
+    "update": false,
+    "duration": 4200,
     "peer_id": "62610e46-89a0-11ee-b9d1-0242ac120002",
     "user_id": "user1"
 }
@@ -265,27 +240,27 @@ curl --location --request POST 'https://api.100ms.live/v2/polls/655bffeecd34739a
 
 </ResponseBox>
 
-
-
 ### Path parameters
 
 | Name               | Description                                                                                   |
 | :----------------- | :------- |
 | poll_id <br/>         | poll id       |
+| session_id <br/>      | id of the session the poll ran in |
 | response_id <br/>        | response id    |
 
-## Get polls results
+## Get poll results
 
 
-This endpoint is used to get results about a given poll_id. The information includes score received by user about a given poll_id.
+This endpoint is used to get the results of a poll in a given session: each participant's score and position, ranked the same way as the in-room leaderboard. Every participant who answered is included, including those who scored 0.
 
-<GetRequest title="https://api.100ms.live/v2/polls/<poll_id>/results" />
+A participant's score is the sum of the `weight` of each question they answered correctly. Only questions with a correct answer set in the question's [answer object](/server-side/v2/api-reference/polls/overview#answer-object) are scored, so in a poll without correct answers everyone scores 0. Participants with the same score are ranked by more correct answers, then by less time taken.
+
+<GetRequest title="https://api.100ms.live/v2/polls/<poll_id>/sessions/<session_id>/results" />
 
 <Request id="req-0">
 ```bash
-curl --location --request POST 'https://api.100ms.live/v2/polls/655bffeecd34739a72637305/results?limit=10&all=false&question=3' \
---header 'Authorization: Bearer <management_token>' \
---header 'Content-Type: application/json' \
+curl --location --request GET 'https://api.100ms.live/v2/polls/655bffeecd34739a72637305/sessions/655bffeecd34739a72637304/results?limit=10' \
+--header 'Authorization: Bearer <management_token>'
 ```
 </Request>
 
@@ -293,28 +268,25 @@ curl --location --request POST 'https://api.100ms.live/v2/polls/655bffeecd34739a
 
 ```json
 {
-    "last": "655bffeecd34739a726373056",
     "limit": 10,
     "results": [
         {
-            "id": "655bffeecd34739a72637306",
             "poll_id": "655bffeecd34739a72637305",
             "session_id": "655bffeecd34739a72637304",
-            "question": 3,
-            "duration": 5000,
+            "position": 1,
+            "duration": 9800,
             "peer_id": "62610e46-89a0-11ee-b9d1-0242ac120002",
             "user_id": "user1",
-            "score": 200
+            "score": 3
         },
         {
-            "id": "655bffeecd34739a72637306",
             "poll_id": "655bffeecd34739a72637305",
             "session_id": "655bffeecd34739a72637304",
-            "question": 3,
-            "duration": 5000,
-            "peer_id": "62610e46-89a0-11ee-b9d1-0242ac120002",
+            "position": 2,
+            "duration": 11500,
+            "peer_id": "7a1c2b3e-89a0-11ee-b9d1-0242ac120002",
             "user_id": "user2",
-            "score": 300
+            "score": 1
         }
     ]
 }
@@ -322,60 +294,36 @@ curl --location --request POST 'https://api.100ms.live/v2/polls/655bffeecd34739a
 
 </ResponseBox>
 
+`last` is present only when there are more results. Pass it as `start` to get the next page.
 
+Like responses, results are available only during the session and for 24 hours after it; for older sessions this API returns an empty list.
+
+Results are per participant, and an anonymous poll doesn't record who answered, so this API returns `400 Bad Request` for anonymous polls. Use the [Get poll responses](#get-poll-responses) API for them.
 
 ### Path parameters
 
 | Name               | Description                                                                                   |
 | :----------------- | :------- |
 | poll_id <br/>         | poll id       |
+| session_id <br/>      | id of the session the poll ran in |
 
 ### Query parameters
 
 | Name               | Description                                                                                   |
 | :----------------- | :------- |
-| start <br/>         | last result id      |
-| limit <br/>        | number of responses   |
-| question <br/>        | when question index is provided only response for given question in returned   |
+| start <br/>         | `last` from the previous page, to get the next page      |
+| limit <br/>        | number of results per page, default: 10, max: 100   |
+| question <br/>        | when a question index is provided, participants are ranked by their answer to that question only   |
 
+### Result object
 
-## Get polls result
-
-
-This endpoint is used to get result for a given result_id. The information includes score received by user about a given poll_id.
- 
-<GetRequest title="https://api.100ms.live/v2/polls/<poll_id>/results" />
-
-<Request id="req-0">
-```bash
-curl --location --request POST 'https://api.100ms.live/v2/polls/655bffeecd34739a72637305/results/655bffeecd34739a72637306' \
---header 'Authorization: Bearer <management_token>' \
---header 'Content-Type: application/json' \
-```
-</Request>
-
-<ResponseBox id="res-0" status="200 OK">
-
-```json
-{
-    "id": "655bffeecd34739a72637306",
-    "poll_id": "655bffeecd34739a72637305",
-    "session_id": "655bffeecd34739a72637304",
-    "question": 3,
-    "duration": 5000,
-    "peer_id": "62610e46-89a0-11ee-b9d1-0242ac120002",
-    "user_id": "user1",
-    "score": 200
-}
-```
-
-</ResponseBox>
-
-
-
-### Path parameters
-
-| Name               | Description                                                                                   |
-| :----------------- | :------- |
-| poll_id <br/>         | poll id       |
-| response_id <br/> | response id |
+| Name               | Type      | Description                                                                                   |
+| :----------------- | :-------- | :------- |
+| poll_id <br/>      | `string`  | poll id |
+| session_id <br/>   | `string`  | session id |
+| question <br/>     | `int`     | question index, returned only when the `question` query parameter is set |
+| position <br/>     | `int`     | rank of the participant, starting from 1 |
+| duration <br/>     | `int`     | total time the participant took to answer, as reported by the client |
+| peer_id <br/>      | `string`  | peer id of the participant |
+| user_id <br/>      | `string`  | user id of the participant |
+| score <br/>        | `int`     | sum of the weights of the questions the participant answered correctly |
