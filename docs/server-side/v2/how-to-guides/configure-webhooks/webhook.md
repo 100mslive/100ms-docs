@@ -772,6 +772,16 @@ This event will be sent when individual stream recording fails
 | stream_type                  | `string`             | Type of the stream, regular, screen or audio                                                                                                                    |
 | error_message                | `string`             | Error message indicating the reason for failure                                                                                                                 |
 
+#### Error messages
+
+| Message                              | Description                                                                                                     |
+| :----------------------------------- | :-------------------------------------------------------------------------------------------------------------- |
+| NO_MEDIA_ERROR                       | No audio or video from the peer reached the recorder. For example, the peer stayed muted or their network failed |
+| INPUT_ERROR                          | The stream has no playable audio or video                                                                       |
+| MISSING_ASSETS_ERROR                 | The recorder received media, but it is missing from storage                                                     |
+| DOWNLOAD_ERROR, CHUNK_DOWNLOAD_ERROR | The recorded media could not be downloaded for processing                                                       |
+| INTERNAL_ERROR                       | Internal error                                                                                                  |
+
 #### Sample `stream.recording.failure` event
 
 ```json
@@ -873,6 +883,8 @@ This event will be sent when failure occurs during final recording composition o
 | :---------------------------------------------------------- | :---------------------------------------------------------------------- | :---------------------------------------------------------------------------- |
 | INPUT_ERROR                                                 | No input streams available to create recording                          | Recording could not be created because there were no streams for this session |
 | CLOUD_ACCESS_ERROR                                          | Error accessing cloud bucket. Please make sure upload config is correct | Unable to access the configured cloud bucket to upload/download streams       |
+| DOWNLOAD_ERROR                                              | Failed to download recorded media for processing                        | The recorded media could not be downloaded for processing                     |
+| MISSING_ASSETS_ERROR                                        | Recorded media is missing from storage                                  | The recorder received media, but it is missing from storage                   |
 | CONFIG_ERROR, MEMORY_ERROR, PROCESSING_CMD_ERROR, API_ERROR | INTERNAL_ERROR                                                          | Internal errors                                                               |
 
 #### Sample `recording.failed` event
